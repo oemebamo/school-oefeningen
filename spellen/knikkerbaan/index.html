@@ -416,7 +416,12 @@ function pickPic() {
 }
 
 /* ---------- Schermen ---------- */
-function show(id) { if (id === 'game') TIMES.length = 0; $$('.screen').forEach(s => s.classList.toggle('active', s.id === id)); }
+// De vraagzone krimpt niet tussen twee opdrachten (bv. '💥 Plof!' is korter dan een Franse opdracht), zodat de baan niet verspringt
+let QMAX = 0;
+function resetQ() { QMAX = 0; $('#q').style.minHeight = ''; }
+new ResizeObserver(() => { const h = $('#q').offsetHeight; if (h > QMAX) { QMAX = h; $('#q').style.minHeight = h + 'px'; } }).observe($('#q'));
+window.addEventListener('resize', resetQ);
+function show(id) { if (id === 'game') { TIMES.length = 0; resetQ(); } $$('.screen').forEach(s => s.classList.toggle('active', s.id === id)); }
 function saveHist(rec) {
   const h = store.get(GAME.key + '.history', []);
   const avg = TIMES.length ? TIMES.reduce((a, b) => a + b, 0) / TIMES.length : 0;
