@@ -657,8 +657,10 @@ const SOUNDS = {
 };
 const SOUND_FILES = {};
 (Array.isArray(window.GELUIDEN) ? window.GELUIDEN : []).forEach(f => { SOUND_FILES[f.replace(/\.[^.]+$/, '').toLowerCase().trim().replace(/[\s_]+/g, '-')] = f; }); // 'Ma stobbe.m4a' telt als 'ma-stobbe'
+// Meerdere opnames van hetzelfde woord ('Ma stobbe.m4a', 'Ma stobbe 2.m4a', …): kies er telkens willekeurig een
+const soundFile = k => { if (!k) return undefined; const o = Object.keys(SOUND_FILES).filter(x => x === k || (x.startsWith(k + '-') && /^\d+$/.test(x.slice(k.length + 1)))); return o.length ? SOUND_FILES[o[Math.floor(Math.random() * o.length)]] : undefined; };
 function playRecording(text) {
-  const f = SOUND_FILES[SOUNDS[text]];
+  const f = soundFile(SOUNDS[text]);
   if (!f) return false;
   return GELUID.play(f);
 }
@@ -750,7 +752,7 @@ function finish() {
   if (win[2]) setTimeout(() => {
     // Slay + naam (als er een naam is ingevuld). Eigen opname van "Slay!"? Dan die, plus een opname van de naam als die er is (bv. "Otis.m4a"), anders geen computerstem.
     if (win[0] === 'Slay' && S.name) {
-      if (S.sfx && playRecording('slay!')) { const nf = SOUND_FILES[S.name.toLowerCase().trim().replace(/[\s_]+/g, '-')]; if (nf) setTimeout(() => GELUID.play(nf), 800); }
+      if (S.sfx && playRecording('slay!')) { const nf = soundFile(S.name.toLowerCase().trim().replace(/[\s_]+/g, '-')); if (nf) setTimeout(() => GELUID.play(nf), 800); }
       else say('slay, ' + S.name + '!', 'en-US');
     } else say(win[2], ['Slay', 'Peak'].includes(win[0]) ? 'en-US' : 'nl-BE');
   }, 900);

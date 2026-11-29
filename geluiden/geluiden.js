@@ -16,6 +16,7 @@ window.GELUIDEN = [
   "Huss huss huss.m4a",
   "Let him cook.m4a",
   "Lowkey.m4a",
+  "Ma stobbe 2.m4a",
   "Ma stobbe.m4a",
   "Mega.m4a",
   "Megaleuk.m4a",

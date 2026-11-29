@@ -29,3 +29,6 @@ aina.m4a            fout antwoord
 slay.m4a            einde van een ronde met fouten
 heftig.m4a          einde van een ronde zonder fouten
 glamour.m4a         einde van een ronde zonder fouten
+
+Meerdere versies van hetzelfde woord? Zet er een nummer achter: "Ma stobbe 2.m4a",
+"Ma stobbe 3.m4a", ... Het spel kiest dan telkens willekeurig een van de versies.
