@@ -1,0 +1,89 @@
+// Goedgekeurde prenten voor "Zoek de verschillen". x, y en r zijn fracties van de breedte/hoogte.
+// "origineel" is de volledige, niet bijgesneden prent (de puzzels gebruiken een 16:9-uitsnede).
+window.VERSCHILLEN = [
+ {
+  "id": "boomwolf-1",
+  "groep": "wolf",
+  "origineel": "verschillen/boomwolf.jpg",
+  "variant": "verschillen/boomwolf-1.jpg",
+  "w": 1600,
+  "h": 1425,
+  "verschillen": [
+   {
+    "x": 0.0819,
+    "y": 0.9172,
+    "r": 0.0881
+   },
+   {
+    "x": 0.8891,
+    "y": 0.7575,
+    "r": 0.0903
+   },
+   {
+    "x": 0.1244,
+    "y": 0.4284,
+    "r": 0.0612
+   },
+   {
+    "x": 0.3984,
+    "y": 0.8782,
+    "r": 0.0803
+   },
+   {
+    "x": 0.9672,
+    "y": 0.7849,
+    "r": 0.0578
+   },
+   {
+    "x": 0.6203,
+    "y": 0.1596,
+    "r": 0.0366
+   }
+  ]
+ },
+ {
+  "id": "blokjesmees-1",
+  "groep": "pimpelmees",
+  "origineel": "verschillen/blokjesmees.jpg",
+  "variant": "verschillen/blokjesmees-1.jpg",
+  "w": 1600,
+  "h": 893,
+  "verschillen": [
+   {
+    "x": 0.655,
+    "y": 0.1965,
+    "r": 0.0656
+   },
+   {
+    "x": 0.5844,
+    "y": 0.8376,
+    "r": 0.0725
+   },
+   {
+    "x": 0.1797,
+    "y": 0.7256,
+    "r": 0.0466
+   },
+   {
+    "x": 0.2316,
+    "y": 0.3791,
+    "r": 0.0447
+   },
+   {
+    "x": 0.5994,
+    "y": 0.4748,
+    "r": 0.0631
+   },
+   {
+    "x": 0.3684,
+    "y": 0.2844,
+    "r": 0.0472
+   },
+   {
+    "x": 0.0688,
+    "y": 0.7419,
+    "r": 0.0341
+   }
+  ]
+ }
+];

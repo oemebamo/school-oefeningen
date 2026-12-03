@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hippo's Oefeningen">
+<meta name="theme-color" content="#6a5cff">
+<title>Zoek de verschillen · Hippo's Oefeningen</title>
+<meta name="description" content="Rekenen, tafels en Frans voor pimpelmezen en wolven">
+<link rel="icon" href="../../favicon.ico" sizes="any">
+<link rel="icon" href="../../icons/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta property="og:title" content="Zoek de verschillen · Hippo's Oefeningen">
+<meta property="og:image" content="https://oemebamo.github.io/school-oefeningen/icons/og-image.jpg">
+<style>
+:root{--bg:#f3f1ff;--ink:#2a2150;--muted:#7a74a6;--accent:#6a5cff;--accent2:#4d7cff;--ok:#1fae7a;--bad:#ff5d6c;--card:#fff;--line:#e6e2fb}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;overflow-x:hidden;background:var(--bg);color:var(--ink);
+  font-family:'Nunito','Arial Rounded MT Bold',ui-rounded,system-ui,-apple-system,sans-serif}
+button{font-family:inherit;cursor:pointer}
+.screen{display:none}.screen.active{display:block}
+/* ---- start ---- */
+.wrapS{max-width:760px;margin:0 auto;padding:18px 18px 40px}
+.homelink{display:inline-block;color:var(--accent);font-weight:800;text-decoration:none;margin-bottom:10px}
+.hero{display:flex;gap:16px;align-items:center;margin-bottom:16px}
+.hero .logo{font-size:56px;width:84px;height:84px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent2),#8a4dff);border-radius:24px;box-shadow:0 8px 22px rgba(106,92,255,.3)}
+.hero h1{margin:0;font-size:32px}.hero p{margin:4px 0 0;color:var(--muted);font-weight:700}
+.go{display:block;width:100%;padding:20px;border:0;border-radius:22px;background:linear-gradient(135deg,var(--accent2),#8a4dff);color:#fff;
+  font-size:28px;font-weight:900;box-shadow:0 6px 0 #4b2fd6;margin:6px 0 18px}
+.go:active{transform:translateY(3px);box-shadow:0 3px 0 #4b2fd6}
+.card{background:var(--card);border-radius:22px;padding:6px 18px;box-shadow:0 4px 18px rgba(60,40,160,.08)}
+.row{display:grid;grid-template-columns:120px 1fr;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}.row>b{color:var(--muted)}
+@media (max-width:560px){.row{grid-template-columns:1fr}}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{border:0;border-radius:14px;padding:10px 14px;background:#ece8fb;color:var(--ink);font-weight:800;font-size:16px}
+.seg button.on{background:var(--accent);color:#fff;box-shadow:0 3px 0 #4b2fd6}
+.seg button small{display:block;font-weight:700;opacity:.75;font-size:12px}
+.tog{display:flex;gap:10px;align-items:center;font-weight:700}.tog input{width:22px;height:22px;accent-color:var(--accent)}
+/* ---- game ---- */
+#game.active{display:grid;height:100vh;height:100dvh;padding:10px 14px calc(12px + env(safe-area-inset-bottom));gap:10px;
+  grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"top" "q" "board" "pad";overflow:hidden}
+@media (orientation:landscape) and (min-width:700px){
+  #game.active{grid-template-columns:minmax(0,1fr) clamp(230px,27vw,330px);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"top top" "q q" "board pad"}}
+.top{grid-area:top;display:flex;align-items:center;gap:12px}
+.chip{border:0;background:#fff;border-radius:14px;min-width:46px;padding:0 10px;height:46px;font-size:20px;font-weight:900;box-shadow:0 3px 10px rgba(60,40,160,.12);color:var(--ink)}
+.prog{flex:1;display:flex;align-items:center;gap:12px;font-weight:900;font-size:20px;justify-content:flex-end}
+.prog .bar{flex:1;height:14px;border-radius:9px;background:#dfe6fa;overflow:hidden}
+.prog .bar div{height:100%;width:0;background:linear-gradient(90deg,var(--accent2),#8a4dff);border-radius:9px;transition:width .4s}
+.prog .ok{color:var(--ok)}.prog .bad{color:var(--bad)}
+.q{grid-area:q;text-align:center;font-weight:900;font-size:clamp(30px,6vw,60px);line-height:1.15;min-height:1.3em;transition:opacity .2s}
+.q.wait{opacity:.55}
+.qhead{font-size:.42em;color:var(--muted);font-weight:800}
+.qrow{display:flex;justify-content:center;align-items:center;gap:.3em;flex-wrap:wrap}
+.pron{color:var(--muted)}
+.ans{display:inline-block;min-width:1.7em;padding:0 .12em;border-bottom:5px solid var(--accent);color:var(--accent);text-align:center}
+.ans.ok{color:var(--ok);border-color:var(--ok)}.ans.bad{color:var(--bad);border-color:var(--bad)}.ans.fix{color:var(--ok);border-color:var(--ok)}
+.caret{display:inline-block;width:3px;height:.9em;background:var(--accent);vertical-align:-.1em;animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+.shake{animation:sh .4s}@keyframes sh{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+.board{grid-area:board;container-type:size;min-height:0;min-width:0;display:grid;place-items:center}
+.stage{position:relative;width:min(100cqw,calc(100cqh * 16 / 9));aspect-ratio:16/9;border-radius:20px;overflow:hidden;background:#1d1747;box-shadow:0 10px 30px rgba(40,20,120,.25)}
+.stage>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pad{grid-area:pad;display:grid;gap:10px;grid-template-columns:repeat(6,1fr);grid-template-areas:"k1 k2 k3 k4 k5 kd" "k6 k7 k8 k9 k0 ko"}
+.pad button,.cpad button{border:0;border-radius:16px;background:#fff;color:var(--ink);font-weight:900;font-size:clamp(22px,3.2vw,32px);min-height:56px;box-shadow:0 4px 0 #d6cffa}
+.pad button:active,.cpad button:active{transform:translateY(2px);box-shadow:0 2px 0 #d6cffa}
+.pad .ko{background:var(--accent);color:#fff;box-shadow:0 4px 0 #4b2fd6}
+@media (orientation:landscape) and (min-width:700px){
+  .pad{grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr);grid-template-areas:"k1 k2 k3" "k4 k5 k6" "k7 k8 k9" "kd k0 ko";max-height:560px;align-self:center;height:100%}}
+.cpad{grid-area:pad;display:grid;gap:12px;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(64px,1fr)}
+@media (orientation:landscape) and (min-width:700px){.cpad{grid-template-columns:1fr;max-height:440px;align-self:center;height:100%}}
+.pad.off,.cpad.off{opacity:.35;pointer-events:none}
+#toast{position:absolute;left:50%;top:6%;transform:translate(-50%,-20px);opacity:0;padding:10px 20px;border-radius:16px;background:#fff;color:var(--ink);
+  font-weight:900;font-size:clamp(16px,2.4vw,26px);box-shadow:0 6px 20px rgba(0,0,0,.25);transition:.25s;pointer-events:none;white-space:nowrap;z-index:5}
+#toast.show{opacity:1;transform:translate(-50%,0)}#toast.ok{color:var(--ok)}#toast.bad{color:var(--bad)}
+.endp{position:fixed;inset:0;display:grid;place-items:center;background:rgba(30,20,80,.45);z-index:20;padding:20px}
+.endp[hidden]{display:none}
+.endp .box{background:#fff;border-radius:26px;padding:24px 26px;max-width:440px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.endp h2{margin:0 0 6px;font-size:30px}.endp p{margin:6px 0;color:var(--muted);font-weight:700;font-size:18px}
+.endp .big{font-size:52px}.endp .btns{display:flex;gap:10px;margin-top:16px}
+.endp .btns button{flex:1;border:0;border-radius:16px;padding:14px;font-size:20px;font-weight:900;background:#ece8fb;color:var(--ink)}
+.endp .btns .again{background:var(--accent);color:#fff;box-shadow:0 4px 0 #4b2fd6}
+
+.pad[hidden],.cpad[hidden]{display:none}
+
+.seg.multi button{min-width:52px}
+.hint{margin:8px 0 0;color:var(--muted);font-size:14px;font-weight:700}
+.hint a{color:var(--accent);cursor:pointer;text-decoration:underline}
+.row[hidden]{display:none}
+
+.qpic .klok{display:block;height:clamp(100px,20vh,190px);width:auto;margin:0 auto}
+.qrow .sym{color:var(--muted)}
+.qtip{font-size:clamp(14px,2.2vmin,20px);font-weight:800;background:#fff6d8;border-radius:12px;padding:6px 12px;margin:6px auto 0;max-width:min(92vw,760px);line-height:1.3}
+.cpad.cmp{grid-template-columns:repeat(3,1fr)}
+.cpad.cmp button{font-size:clamp(36px,6vmin,60px)}
+@media (orientation:landscape) and (min-width:700px){.cpad.cmp{grid-template-columns:1fr}}
+.qrow.small{font-size:.5em;color:var(--muted)}
+.qrow.small .ans{min-width:4.5em}
+
+.chip.arm{background:#e0565b;color:#fff;font-size:16px}
+
+/* Zoek de verschillen: enkel de twee prenten op het scherm, de oefening komt in een venster erboven */
+#game.active{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"top" "board"}
+@media (orientation:landscape) and (min-width:700px){#game.active{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"top" "board"}}
+.stage{width:auto;aspect-ratio:auto;background:transparent;box-shadow:none;border-radius:0;overflow:visible}
+.stage>svg{touch-action:manipulation}
+.pic{cursor:crosshair}
+.frame{fill:none;stroke:#fff;stroke-width:6}
+.ring{fill:none;stroke-width:9;transition:stroke .3s}
+.ring.lock{stroke:#ffcc33;stroke-dasharray:22 14;animation:spin 6s linear infinite}
+.ring.done{stroke:#2ec27e;filter:drop-shadow(0 0 6px rgba(0,0,0,.4))}
+.ring.hint{stroke:#fff;stroke-width:6;opacity:0;animation:hint 2.4s ease-out}
+@keyframes hint{0%{opacity:0}20%{opacity:.95}100%{opacity:0}}
+@keyframes spin{to{stroke-dashoffset:-360}}
+.lockemo{text-anchor:middle;dominant-baseline:central;font-size:64px;pointer-events:none}
+.miss{fill:none;stroke:#e0565b;stroke-width:10;stroke-linecap:round;animation:missfade 1s forwards}
+@keyframes missfade{0%{opacity:1}100%{opacity:0}}
+.cool{position:absolute;inset:0;display:grid;place-items:center;background:rgba(30,20,80,.35);color:#fff;font-weight:900;font-size:clamp(22px,4vmin,34px);border-radius:16px;text-align:center;padding:20px}
+.cool[hidden]{display:none}
+.quiz{position:fixed;inset:0;z-index:15;display:grid;place-items:center;background:rgba(30,20,80,.38);padding:16px}
+.quiz[hidden]{display:none}
+.qcard{background:#f6f4ff;border-radius:26px;padding:18px 18px 16px;width:min(560px,100%);box-shadow:0 20px 50px rgba(0,0,0,.3);display:grid;gap:14px}
+.qcard .qlock{text-align:center;font-weight:900;color:var(--muted);font-size:18px}
+.qcard .q{font-size:clamp(30px,5.5vmin,52px)}
+.qcard .pad{grid-template-columns:repeat(6,1fr);grid-template-rows:none;grid-template-areas:"k1 k2 k3 k4 k5 kd" "k6 k7 k8 k9 k0 ko";height:auto;max-height:none}
+.qcard .cpad{grid-template-columns:1fr 1fr;height:auto;max-height:none;grid-auto-rows:64px}
+.qcard .cpad.cmp{grid-template-columns:repeat(3,1fr)}
+.hintb{position:absolute;right:10px;bottom:10px;z-index:5}
+.hintb[hidden]{display:none}
+.qcard>*{grid-area:auto!important;align-self:auto!important}
+.qcard .q{min-height:0}
+
+</style>
+</head>
+<body>
+<section id="start" class="screen active">
+  <div class="wrapS">
+    <a class="homelink" href="../../index.html">← Alle spelletjes</a>
+    <header class="hero">
+      <div class="logo">🔍</div>
+      <div><h1>Zoek de verschillen</h1><p>Tik op een verschil, los de oefening op en ontgrendel het. Vind ze allemaal!</p><p id="hello"></p></div>
+    </header>
+    <button id="go" class="go">Start ▶</button>
+    <div class="card">
+      <div class="row"><b>Oefenen</b><div><div id="soorten"></div><p class="hint">Wat er precies in zit, stel je in bij <a href="../../niveau/index.html">Wat kan ik al?</a></p></div></div>
+      
+      <div class="row"><b>Geluid</b><label class="tog"><input type="checkbox" id="sfx"> Geluidjes bij juist en fout</label></div>
+    </div>
+  </div>
+</section>
+<section id="game" class="screen">
+  <header class="top">
+    <button id="stop" class="chip" aria-label="Stoppen">✕</button>
+    <div class="prog"><div class="bar"><div id="fill"></div></div><span id="plabel"></span><span class="ok">✓ <b id="nok">0</b></span><span class="bad">✗ <b id="nbad">0</b></span></div>
+  </header>
+  <div id="q" class="q"></div>
+  <div class="board"><div class="stage" id="stage">
+    <svg id="svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet"></svg>
+    <div id="toast"></div>
+  </div></div>
+  <div class="pad" id="pad"></div>
+  <div class="cpad" id="cpad" hidden></div>
+  <div class="endp" id="endp" hidden></div>
+</section>
+<script src="../../niveau.js"></script>
+<script src="../../pimpel.js"></script>
+<script src="../../geluiden/geluiden.js"></script>
+<script src="../../geluid.js"></script>
+<script src="../../verschillen/verschillen.js"></script>
+<script>
+const GAME = {
+  key: 'vs',
+  hello: 'Zoek de verschillen!',
+  defaults: {},
+  rows: []
+};
+
+'use strict';
+/* ===== Gedeeld door Knikkerbaan en Doolhof: instellingen, oefeningen, invoer, geluid ===== */
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+
+// Groep, naam en memes komen van de homepage
+const GROEP = store.get('oef.groep', null) === 'wolf' ? 'wolf' : 'pimpelmees';
+const BASE = store.get(GROEP === 'wolf' ? 'np.settings' : 'sp.settings', {});
+const NAME = BASE.name || GROEP;
+const MEMES = BASE.memes === true;
+const GREET = pick(['Ewa drerrie', 'Yo bro', 'Hey gast']); // begroeting bij memes, zoals in de puzzels
+const HERO = GROEP === 'wolf' ? '🐺' : '🐦';
+const NV = NIVEAU.load(GROEP);        // wat het kind al kan: van de pagina "Wat kan ik al?"
+const tafelTxt = () => NV.tafels.length === 10 ? 'alle tafels' : 'tafel ' + NV.tafels.join(', ');
+
+const SOORTEN = GROEP === 'wolf' ? {
+  rekenen: ['🧮', 'Hoofdrekenen', NV.reken.brug.lv === 1 ? '+ en − tot 1000' : '+ en − tot 100'],
+  tafels:  ['✖️', 'Tafels', tafelTxt() + (NV.delen ? ', ook gedeeld door' : '')],
+  frans:   ['🇫🇷', 'Frans', NV.frans.verbs.length + ' werkwoorden']
+} : {
+  sommen: ['🧮', 'Rekenen', PIMPEL.on(NV).map(k => PIMPEL.ICONS[k]).join(' ') + ' door elkaar'],
+  tafels: ['✖️', 'Tafels', tafelTxt() + (NV.delen ? ', ook gedeeld door' : '')]
+};
+
+const S = Object.assign({ soort: Object.keys(SOORTEN)[0], sfx: true }, GAME.defaults, store.get(GAME.key + '.settings', {}));
+if (!SOORTEN[S.soort]) S.soort = Object.keys(SOORTEN)[0];
+const saveS = () => store.set(GAME.key + '.settings', S);
+
+/* ---------- Startscherm ---------- */
+function segHTML(key, opts) {
+  return `<div class="seg" data-key="${key}">` + opts.map(([v, l, s]) =>
+    `<button data-val="${v}" class="${String(S[key]) === String(v) ? 'on' : ''}">${l}${s ? `<small>${s}</small>` : ''}</button>`).join('') + '</div>';
+}
+function renderStart() {
+  $('#soorten').innerHTML = segHTML('soort', Object.entries(SOORTEN).map(([k, t]) => [k, `${t[0]} ${t[1]}`, t[2]]));
+  GAME.rows.forEach(r => { $('#row-' + r.key).innerHTML = segHTML(r.key, r.opts); });
+  $('#sfx').checked = S.sfx;
+  $('#hello').textContent = `${MEMES ? GREET : 'Hoi'} ${NAME}! ${GAME.hello}`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('.seg button'); if (!b) return;
+  const k = b.closest('.seg').dataset.key, v = b.dataset.val;
+  S[k] = /^\d+$/.test(v) ? +v : v; saveS(); renderStart();
+});
+$('#sfx').addEventListener('change', e => { S.sfx = e.target.checked; saveS(); });
+
+/* ---------- Oefeningen ---------- */
+const KAARTJES = [['regarder', 'kijken naar'], ['habiter', 'wonen'], ['dessiner', 'tekenen'], ['donner', 'geven'], ['chercher', 'zoeken'],
+  ['parler', 'praten'], ['fermer', 'sluiten'], ['sauter', 'springen'], ['demander', 'vragen'], ['jouer', 'spelen'], ['trouver', 'vinden'],
+  ['porter', 'dragen'], ['écouter', 'luisteren naar'], ['travailler', 'werken'], ['marcher', 'wandelen'], ['aimer', 'graag hebben']];
+const num = (text, ans) => ({ kind: 'num', text, ans: String(ans) });
+let lastKey = '';
+function makeQ() {
+  for (let t = 0; t < 20; t++) { const q = makeQ1(); if (q.text + q.head !== lastKey) { lastKey = q.text + q.head; return q; } }
+  return makeQ1();
+}
+const crosses = (a, op, b) => op === '+' ? Math.floor(a / 10) !== Math.floor((a + b) / 10) && (a + b) % 10 !== 0
+                                         : Math.floor(a / 10) !== Math.floor((a - b) / 10) && a % 10 !== 0;
+// Pimpelmezen: oefeningen uit pimpel.js (zonder tussenstappen: de knikker rolt door)
+function fromPimpel(p) {
+  const r = p.rows[0];
+  return { kind: r.kind === 'num' ? 'num' : 'choice', parts: r.parts, ans: String(r.ans), label: p.label, pic: p.pic, tip: p.tip,
+           options: r.kind === 'cmp' ? ['<', '=', '>'] : r.options, cmp: r.kind === 'cmp', clock: r.kind === 'choice' };
+}
+function makeQ1() {
+  const s = S.soort;
+  if (GROEP === 'pimpelmees') return fromPimpel(s === 'tafels' ? PIMPEL.tafel(NV) : PIMPEL.reken(NV, { noSteps: true }));
+  if (s === 'sommen') {
+    const { level, ops, missing } = NV.sommen, max = level === 'tot10' ? 10 : 20;
+    let a, b, op;
+    for (let t = 0; t < 200; t++) {
+      op = ops === 'plus' ? '+' : ops === 'min' ? '−' : pick(['+', '−']);
+      if (op === '+') { a = rnd(1, max - 1); b = rnd(1, max - a); } else { a = rnd(2, max); b = rnd(1, a - 1); }
+      const x = crosses(a, op, b);
+      if (level === 'zonder' && x) continue;
+      if (level === 'met' && !x) continue;
+      break;
+    }
+    const c = op === '+' ? a + b : a - b;
+    if (missing && Math.random() < .35) return Math.random() < .5 ? { kind: 'num', text: `${a} ${op} ? = ${c}`, ans: String(b), gap: true }
+                                                                  : { kind: 'num', text: `? ${op} ${b} = ${c}`, ans: String(a), gap: true };
+    return num(`${a} ${op} ${b}`, c);
+  }
+  if (s === 'rekenen') {
+    const big = NV.reken.brug.lv === 1;
+    if (Math.random() < .5) {
+      const a = big ? rnd(120, 880) : rnd(12, 78), b = big ? rnd(12, Math.min(99, 999 - a)) : rnd(3, Math.min(48, 99 - a));
+      return num(`${a} + ${b}`, a + b);
+    }
+    const a = big ? rnd(130, 999) : rnd(31, 99), b = big ? rnd(12, 99) : rnd(4, Math.min(48, a - 10));
+    return num(`${a} − ${b}`, a - b);
+  }
+  if (s === 'tafels') {
+    const t = pick(NV.tafels), k = rnd(1, 10);
+    if (GROEP === 'wolf' && NV.delen && Math.random() < .35) return num(`${t * k} : ${t}`, k);
+    if (GROEP === 'pimpelmees' && NV.tafelMissing && Math.random() < .35) return { kind: 'num', text: `${k} × ? = ${k * t}`, ans: String(t), gap: true };
+    return num(`${k} × ${t}`, k * t);
+  }
+  // Frans: de werkwoorden van het niveau, kiezen uit 4
+  const verbs = FR.VERBS.filter(v => NV.frans.verbs.includes(v[0]));
+  const [v, nl, g] = pick(verbs), p = rnd(0, 5), forms = FR.conj(v, g), ans = forms[p];
+  const pron = [FR.elide(ans) ? 'j’' : 'je', 'tu', pick(['il', 'elle']), 'nous', 'vous', pick(['ils', 'elles'])][p];
+  const opts = new Set([ans]);
+  if (NV.frans.nlOnly) {   // enkel Nederlands: ook dezelfde persoon van andere werkwoorden, zodat je echt moet vertalen
+    shuffle(verbs.filter(x => x[0] !== v)).forEach(([oi, , og]) => {
+      const f = FR.conj(oi, og)[p];
+      if (opts.size < 3 && (p !== 0 || FR.elide(f) === FR.elide(ans))) opts.add(f);
+    });
+  }
+  shuffle(forms.slice()).forEach(f => { if (opts.size < 4) opts.add(f); });
+  return { kind: 'choice', head: NV.frans.nlOnly ? nl : `${v} · ${nl}`, text: pron, ans, options: shuffle([...opts]) };
+}
+
+/* ---------- Vraag stellen en antwoord lezen ---------- */
+let Q = null;
+const TIMES = [];   // denktijd van de juiste antwoorden in deze ronde
+function ask(q) {
+  return new Promise(resolve => {
+    Q = { q, input: '', resolve, t0: performance.now(), locked: false };
+    renderQ();
+  });
+}
+function renderQ() {
+  const q = Q.q, box = '<span id="ans" class="ans"></span>';
+  $('#q').classList.remove('wait');
+  const SY = ['+', '−', '×', ':', '=', '<', '>', '→'];
+  $('#q').innerHTML = q.clock ? `<div class="qpic">${q.pic}</div><div class="qrow small"><span>Hoe laat is het?</span>${box}</div>`
+    : q.parts ? `<div class="qrow">${q.parts.map(p => p && p.box ? box : `<span class="${SY.includes(p) ? 'sym' : ''}">${esc(p)}</span>`).join('')}</div>`
+    : q.kind === 'choice'
+    ? `<div class="qhead">${esc(q.head)}</div><div class="qrow"><span class="pron">${esc(q.text)}</span>${box}</div>`
+    : q.gap ? `<div class="qrow">${q.text.split('?').map(esc).join(box)}</div>`
+    : `<div class="qrow"><span>${esc(q.text)} =</span>${box}</div>`;
+  const ch = q.kind === 'choice';
+  $('#pad').hidden = ch; $('#cpad').hidden = !ch;
+  $('#pad').classList.remove('off'); $('#cpad').classList.remove('off');
+  $('#cpad').className = 'cpad' + (q.cmp ? ' cmp' : '');
+  if (ch) $('#cpad').innerHTML = q.options.map(o => `<button data-k="${esc(o)}">${esc(o)}</button>`).join('');
+  updAns();
+}
+function updAns() { const a = $('#ans'); if (a) a.innerHTML = Q && Q.input ? esc(Q.input) : '<i class="caret"></i>'; }
+function idle(msg) {
+  Q = null;
+  $('#q').classList.add('wait');
+  $('#q').innerHTML = `<div class="qrow"><span>${esc(msg)}</span></div>`;
+  $('#pad').classList.add('off'); $('#cpad').classList.add('off');
+}
+function press(k) {
+  if (!Q || Q.locked) return;
+  if (Q.q.kind === 'choice') { if (Q.q.options.includes(k)) { Q.input = k; updAns(); submit(); } return; }
+  if (k === 'del') Q.input = Q.input.slice(0, -1);
+  else if (k === 'ok') { if (Q.input !== '') submit(); return; }
+  else if (/^\d$/.test(k)) { if (Q.input.length < 3) Q.input += k; }
+  updAns();
+}
+function submit(timeout) {
+  const q = Q.q, box = $('#ans'), ok = !timeout && Q.input === q.ans, dt = (performance.now() - Q.t0) / 1000, res = Q.resolve;
+  Q.locked = true;
+  $('#pad').classList.add('off'); $('#cpad').classList.add('off');
+  if (ok) { box.classList.add('ok'); TIMES.push(dt); }
+  else {
+    box.classList.add('bad');
+    const qe = $('#q'); qe.classList.remove('shake'); void qe.offsetWidth; qe.classList.add('shake');
+    setTimeout(() => {
+      box.classList.remove('bad'); box.classList.add('fix'); box.textContent = q.ans;
+      const t = q.tip && q.tip(q.kind === 'num' ? parseInt(Q.input, 10) : Q.input);
+      if (t) $('#q').insertAdjacentHTML('beforeend', `<div class="qtip">💡 ${esc(t)}</div>`);
+    }, 350);
+  }
+  res({ ok, dt, timeout: !!timeout, q });
+}
+function timeoutQ() { if (Q && !Q.locked) submit(true); }
+$('#pad').addEventListener('click', e => { const b = e.target.closest('button'); if (b) press(b.dataset.k); });
+$('#cpad').addEventListener('click', e => { const b = e.target.closest('button'); if (b) press(b.dataset.k); });
+document.addEventListener('keydown', e => {
+  if (!$('#game').classList.contains('active')) return;
+  if (!$('#endp').hidden) { if (e.key === 'Enter') { e.preventDefault(); startRound(); } return; }
+  if (Q && Q.q.kind === 'choice' && /^[1-4]$/.test(e.key)) { const o = Q.q.options[+e.key - 1]; if (o) press(o); return; }
+  if (/^\d$/.test(e.key)) press(e.key);
+  else if (e.key === 'Backspace') { e.preventDefault(); press('del'); }
+  else if (e.key === 'Enter') { e.preventDefault(); press('ok'); }
+});
+const PAD = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(n => `<button data-k="${n}" style="grid-area:k${n}">${n}</button>`).join('') +
+  '<button data-k="del" style="grid-area:kd" aria-label="Wissen">⌫</button><button data-k="ok" class="ko" style="grid-area:ko">OK</button>';
+$('#pad').innerHTML = PAD;
+
+/* ---------- Geluid ---------- */
+let actx = null;
+function tone(freqs, dur, type, vol, gap) {
+  if (!S.sfx) return;
+  try {
+    actx = GELUID.ctx(); if (!actx) return;            // gedeeld en ontgrendeld, ook op iPad
+    const t = actx.currentTime;
+    freqs.forEach((fq, i) => {
+      const o = actx.createOscillator(), g = actx.createGain(), st = t + i * (gap || dur);
+      o.type = type; o.frequency.value = fq;
+      g.gain.setValueAtTime(0.0001, st); g.gain.exponentialRampToValueAtTime(vol, st + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, st + dur);
+      o.connect(g); g.connect(actx.destination); o.start(st); o.stop(st + dur + .02);
+    });
+  } catch (e) {}
+}
+function sfx(k) {
+  if (k === 'ok') tone([660, 990], .11, 'sine', .18);
+  if (k === 'bad') tone([240, 180], .16, 'triangle', .16);
+  if (k === 'win') tone([523, 659, 784, 1047, 1319], .13, 'sine', .2);
+  if (k === 'click') tone([1400], .04, 'square', .04);
+  if (k === 'plof') tone([180, 110], .12, 'sine', .3);
+  if (k === 'step') tone([880], .05, 'sine', .05);
+}
+// Eigen opnames (geluiden/) alleen als de irritante memes aan staan
+const SOUND_FILES = {};
+(Array.isArray(window.GELUIDEN) ? window.GELUIDEN : []).forEach(f => { SOUND_FILES[f.replace(/\.[^.]+$/, '').toLowerCase().trim().replace(/[\s_]+/g, '-')] = f; });
+// Meerdere opnames van hetzelfde woord ('Ma stobbe.m4a', 'Ma stobbe 2.m4a', …): kies er telkens willekeurig een
+const soundFile = k => { if (!k) return undefined; const o = Object.keys(SOUND_FILES).filter(x => x === k || (x.startsWith(k + '-') && /^\d+$/.test(x.slice(k.length + 1)))); return o.length ? SOUND_FILES[o[Math.floor(Math.random() * o.length)]] : undefined; };
+function say(text, lang, rate, pitch) {
+  if (!S.sfx || !MEMES) return;
+  const f = soundFile(text === 'Maaah, stobbeuh!' ? 'ma-stobbe' : text.toLowerCase().replace(/[!?.]/g, '').trim().replace(/\s+/g, '-'));
+  if (f) { GELUID.play(f); return; }
+  GELUID.speak(text, lang, rate, pitch);
+}
+let toastT = null;
+function toast(msg, kind) {
+  const t = $('#toast'); t.textContent = msg; t.className = 'show ' + (kind || '');
+  clearTimeout(toastT); toastT = setTimeout(() => { t.className = kind || ''; }, 1500);
+}
+const PRAISE = ['Goed zo!', 'Juist!', 'Top!', 'Knap!', 'Super!', 'Yes!'];
+function endWord(perfect) {
+  const w = perfect ? pick([['Heftig', '🔥'], ['Glamour', '✨'], ['Megaleuk', '🤩'], ['Peak', '🏔️']]) : ['Slay', '💅'];
+  if (MEMES) setTimeout(() => say(w[0] + '!', perfect && w[0] !== 'Peak' ? 'nl-BE' : 'en-US'), 500);
+  return MEMES ? `${w[0]} ${NAME}! ${w[1]}` : `Bravo ${NAME}!`;
+}
+
+/* ---------- Afbeelding (achter het spel, als beloning) ---------- */
+const PIC_DIR = GROEP === 'wolf' ? '../../afbeeldingen-wolven/' : '../../wiskunde/afbeeldingen/';
+let PICS = [];
+(function () {
+  const sc = document.createElement('script');
+  sc.src = PIC_DIR + 'afbeeldingen.js';
+  sc.onload = () => { PICS = Array.isArray(window.AFBEELDINGEN) ? window.AFBEELDINGEN : []; };
+  document.head.appendChild(sc);
+})();
+function pickPic() {
+  if (!PICS.length) return '';
+  const last = store.get(GAME.key + '.lastpic', ''), opts = PICS.filter(p => p !== last);
+  const p = pick(opts.length ? opts : PICS); store.set(GAME.key + '.lastpic', p);
+  return PIC_DIR + encodeURIComponent(p);
+}
+
+/* ---------- Schermen ---------- */
+// De vraagzone krimpt niet tussen twee opdrachten (bv. '💥 Plof!' is korter dan een Franse opdracht), zodat de baan niet verspringt
+let QMAX = 0;
+function resetQ() { QMAX = 0; $('#q').style.minHeight = ''; }
+new ResizeObserver(() => { const h = $('#q').offsetHeight; if (h > QMAX) { QMAX = h; $('#q').style.minHeight = h + 'px'; } }).observe($('#q'));
+window.addEventListener('resize', resetQ);
+function show(id) { if (id === 'game') { TIMES.length = 0; resetQ(); } $$('.screen').forEach(s => s.classList.toggle('active', s.id === id)); }
+function saveHist(rec) {
+  const h = store.get(GAME.key + '.history', []);
+  const avg = TIMES.length ? TIMES.reduce((a, b) => a + b, 0) / TIMES.length : 0;
+  h.unshift(Object.assign({ d: Date.now(), name: BASE.name || '', groep: GROEP, soort: S.soort, n: (rec.ok || 0) + (rec.bad || 0), avg }, rec));
+  store.set(GAME.key + '.history', h.slice(0, 200));
+}
+function endScreen(html) {
+  $('#endp').innerHTML = `<div class="box">${html}<div class="btns"><button class="stopb">Stoppen</button><button class="again">Nog eens ▶</button></div></div>`;
+  $('#endp').hidden = false;
+}
+$('#endp').addEventListener('click', e => {
+  if (e.target.closest('.again')) startRound();
+  else if (e.target.closest('.stopb')) stopGame();
+});
+let RUN = 0;   // verhoogt bij elke nieuwe ronde of stop, zodat oude animaties stoppen
+function stopGame() { RUN++; Q = null; $('#endp').hidden = true; renderStart(); show('start'); }
+// Stoppen vraagt eerst bevestiging (zoals in de puzzels): met memes 'Ma stobbe?', anders 'Stoppen?'
+let stopArm = 0, stopT = 0;
+function resetStop() { const b = $('#stop'); clearTimeout(stopT); stopArm = 0; b.textContent = '✕'; b.classList.remove('arm'); }
+$('#stop').addEventListener('click', () => {
+  const b = $('#stop');
+  if (Date.now() - stopArm < 3000) { resetStop(); stopGame(); return; }
+  stopArm = Date.now(); b.textContent = MEMES ? 'Ma stobbe?' : 'Stoppen?'; b.classList.add('arm');
+  if (MEMES) say('Maaah, stobbeuh!', 'nl-BE', .8, 1.5); // zagerig uitgesproken
+  stopT = setTimeout(resetStop, 3000);
+});
+$('#go').addEventListener('click', () => startRound());
+renderStart();
+
+/* ===================== Zoek de verschillen ===================== */
+// Twee prenten: links/boven het origineel, rechts/onder de versie met verschillen.
+// Tik op een verschil → oefening → juist = verschil ontgrendeld. Tot alle verschillen gevonden zijn.
+// Elke groep speelt altijd enkel met haar eigen prenten
+const PRENTEN = (Array.isArray(window.VERSCHILLEN) ? window.VERSCHILLEN : []).filter(p => p.groep === GROEP);
+const GAP = 40, MISS_MAX = 3, HINT_AFTER = 45000;
+let G = null;
+
+// Het oefenvenster: de vraag en de knoppen uit het gewone spel verhuizen naar een venster boven de prenten
+(function () {
+  const quiz = document.createElement('div');
+  quiz.id = 'quiz'; quiz.className = 'quiz'; quiz.hidden = true;
+  quiz.innerHTML = '<div class="qcard"><div class="qlock" id="qlock"></div></div>';
+  $('#game').appendChild(quiz);
+  const card = quiz.firstChild;
+  card.appendChild($('#q')); card.appendChild($('#pad')); card.appendChild($('#cpad'));
+  const cool = document.createElement('div'); cool.id = 'cool'; cool.className = 'cool'; cool.hidden = true;
+  $('#stage').appendChild(cool);
+  const hb = document.createElement('button'); hb.id = 'hintb'; hb.className = 'chip hintb'; hb.hidden = true; hb.textContent = '💡 Hint';
+  $('#stage').appendChild(hb);
+  hb.addEventListener('click', () => G && !G.busy && useHint());
+})();
+
+function pickPrent() {
+  const lijst = PRENTEN;
+  const last = store.get('vs.last', ''), opts = lijst.filter(p => p.id !== last);
+  const p = pick(opts.length ? opts : lijst); store.set('vs.last', p.id);
+  return p;
+}
+
+/* ---------- Opbouw: twee prenten naast of onder elkaar, zo groot mogelijk ---------- */
+function layout() {
+  if (!G) return;
+  const W = 1600, H = Math.round(1600 * G.p.h / G.p.w), b = $('.board').getBoundingClientRect();
+  const side = { vw: 2 * W + GAP, vh: H }, stack = { vw: W, vh: 2 * H + GAP };
+  const sc = o => Math.min(b.width / o.vw, b.height / o.vh);
+  const o = sc(side) >= sc(stack) ? Object.assign(side, { dx: W + GAP, dy: 0 }) : Object.assign(stack, { dx: 0, dy: H + GAP });
+  const s = sc(o);
+  $('#stage').style.width = Math.floor(o.vw * s) + 'px'; $('#stage').style.height = Math.floor(o.vh * s) + 'px';
+  if (G.lay && G.lay.dx === o.dx) return;
+  G.lay = { W, H, dx: o.dx, dy: o.dy };
+  $('#svg').setAttribute('viewBox', `0 0 ${o.vw} ${o.vh}`);
+  draw();
+}
+new ResizeObserver(() => layout()).observe($('.board'));
+
+function draw() {
+  const { W, H, dx, dy } = G.lay, pre = '../../';
+  const both = f => f(0, 0) + f(dx, dy);
+  $('#svg').innerHTML = `
+    <image class="pic" href="${pre + G.p.origineel}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none"/>
+    <image class="pic" href="${pre + G.p.variant}" x="${dx}" y="${dy}" width="${W}" height="${H}" preserveAspectRatio="none"/>
+    ${both((x, y) => `<rect class="frame" x="${x}" y="${y}" width="${W}" height="${H}" rx="14"/>`)}
+    <g id="marks"></g>`;
+  G.p.verschillen.forEach((d, i) => { if (G.state[i]) mark(i, G.state[i]); });
+}
+function mark(i, state) {
+  const d = G.p.verschillen[i], { W, H, dx, dy } = G.lay, r = Math.max(d.r * W, 34);
+  $$(`.m${i}`).forEach(e => e.remove());
+  [[0, 0], [dx, dy]].forEach(([ox, oy]) => {
+    const cx = ox + d.x * W, cy = oy + d.y * H;
+    $('#marks').insertAdjacentHTML('beforeend', `<circle class="ring ${state} m${i}" cx="${cx}" cy="${cy}" r="${r}"/>` +
+      (state === 'lock' ? `<text class="lockemo m${i}" x="${cx}" y="${cy}">🔒</text>` : ''));
+  });
+}
+function svgPoint(ev) {
+  const pt = $('#svg').createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
+  return pt.matrixTransform($('#svg').getScreenCTM().inverse());
+}
+// Welke plek in de prent (0..1) werd aangetikt? Werkt in beide prenten.
+function hitPos(p) {
+  const { W, H, dx, dy } = G.lay;
+  for (const [ox, oy] of [[0, 0], [dx, dy]]) {
+    if (p.x >= ox && p.x <= ox + W && p.y >= oy && p.y <= oy + H) return { x: (p.x - ox) / W, y: (p.y - oy) / H, ox, oy };
+  }
+  return null;
+}
+
+/* ---------- Spelverloop ---------- */
+$('#svg').addEventListener('pointerdown', ev => {
+  if (!G || G.busy || G.cool) return;
+  const p = svgPoint(ev), h = hitPos(p);
+  if (!h) return;
+  const { W, H } = G.lay, ar = H / W;
+  let best = -1, bd = 1e9;
+  G.p.verschillen.forEach((d, i) => {
+    if (G.state[i] === 'done') return;
+    const dist = Math.hypot(h.x - d.x, (h.y - d.y) * ar), lim = Math.max(d.r, 34 / W) * 1.15;
+    if (dist < lim && dist < bd) { bd = dist; best = i; }
+  });
+  if (best >= 0) found(best);
+  else miss(p);
+});
+
+function miss(p) {
+  G.misses++; G.missRow++; sfx('bad');
+  $('#marks').insertAdjacentHTML('beforeend', `<path class="miss" d="M${p.x - 26} ${p.y - 26}l52 52M${p.x + 26} ${p.y - 26}l-52 52"/>`);
+  setTimeout(() => { const m = $('.miss'); if (m) m.remove(); }, 1000);
+  if (MEMES && G.missRow === 2) say(pick(['Faah', 'Bruh', 'Wesh?']), 'en-US');
+  if (G.missRow >= MISS_MAX) {
+    G.cool = true; G.missRow = 0;
+    const c = $('#cool'); c.hidden = false;
+    let s = 3; c.textContent = `👀 Even rustig kijken… ${s}`;
+    const t = setInterval(() => { s--; c.textContent = `👀 Even rustig kijken… ${s}`; if (s <= 0) { clearInterval(t); c.hidden = true; G.cool = false; } }, 1000);
+  }
+}
+
+async function found(i) {
+  const run = G.run;
+  G.busy = true; G.missRow = 0; G.lastFind = Date.now(); $('#hintb').hidden = true;
+  G.state[i] = 'lock'; mark(i, 'lock'); sfx('ok');
+  if (MEMES && Math.random() < .3) say(pick(['Clock it', 'Aura', 'Lowkey']), 'en-US');
+  await wait(500); if (run !== RUN) return;
+  // oefenen tot het juist is
+  $('#qlock').textContent = '🔒 Verschil gevonden! Los op om het te ontgrendelen';
+  $('#quiz').hidden = false;
+  for (;;) {
+    const res = await ask(makeQ());
+    if (run !== RUN) return;
+    if (res.ok) {
+      G.ok++; sfx('ok'); toast(res.dt < 4 ? '⚡ Supersnel!' : pick(PRAISE), 'ok');
+      await wait(600); break;
+    }
+    G.bad++; sfx('bad');
+    G.wrongs.push(res.q.label || (res.q.text + (res.q.head ? ' (' + res.q.head + ')' : '') + ' → ' + res.q.ans));
+    if (MEMES && Math.random() < .5) say(pick(['Cooked', 'Oh my days', 'Erg of mnu?']), 'nl-BE');
+    $('#qlock').textContent = '🔒 Nog een oefening voor dit verschil…';
+    await wait(res.q.tip ? 3400 : 1500); if (run !== RUN) return;
+  }
+  $('#quiz').hidden = true; Q = null;
+  G.state[i] = 'done'; mark(i, 'done'); G.found++; updTop();
+  G.busy = false; G.lastFind = Date.now();
+  if (G.found === G.p.verschillen.length) finish();
+}
+
+async function useHint() {
+  const run = G.run;
+  G.busy = true; $('#hintb').hidden = true;
+  $('#qlock').textContent = '💡 Los op voor een hint';
+  $('#quiz').hidden = false;
+  const res = await ask(makeQ());
+  if (run !== RUN) return;
+  if (res.ok) { G.ok++; sfx('ok'); } else { G.bad++; sfx('bad'); await wait(res.q.tip ? 3400 : 1500); }
+  if (run !== RUN) return;
+  $('#quiz').hidden = true; Q = null; G.busy = false; G.lastFind = Date.now();
+  if (!res.ok) { toast('Geen hint deze keer…', 'bad'); return; }
+  // een ruime cirkel rond een nog niet gevonden verschil, niet precies erop
+  const open = G.p.verschillen.map((d, i) => i).filter(i => !G.state[i]), d = G.p.verschillen[pick(open)], { W, H, dx, dy } = G.lay;
+  const ox = (Math.random() - .5) * .08, oy = (Math.random() - .5) * .08;
+  [[0, 0], [dx, dy]].forEach(([x0, y0]) => $('#marks').insertAdjacentHTML('beforeend',
+    `<circle class="ring hint" cx="${x0 + (d.x + ox) * W}" cy="${y0 + (d.y + oy) * H}" r="${Math.max(d.r * W * 2.6, 150)}"/>`));
+  setTimeout(() => $$('.ring.hint').forEach(e => e.remove()), 2600);
+}
+
+function updTop() {
+  const n = G.p.verschillen.length;
+  $('#fill').style.width = (100 * G.found / n) + '%';
+  $('#plabel').textContent = `🔍 ${G.found} / ${n}`;
+  $('#nok').textContent = G.ok; $('#nbad').textContent = G.bad;
+}
+
+function startRound() {
+  RUN++; $('#endp').hidden = true; $('#quiz').hidden = true; $('#cool').hidden = true; Q = null;
+  if (!PRENTEN.length) { toast('Nog geen prenten voor jouw groep…', 'bad'); return; }
+  G = { run: RUN, p: pickPrent(), state: {}, found: 0, ok: 0, bad: 0, misses: 0, missRow: 0, wrongs: [], t0: Date.now(), lastFind: Date.now(), busy: false, cool: false, lay: null };
+  show('game'); updTop();
+  requestAnimationFrame(layout);
+  const run = RUN;
+  const tick = setInterval(() => {
+    if (run !== RUN || !G) return clearInterval(tick);
+    if (!G.busy && G.found < G.p.verschillen.length && Date.now() - G.lastFind > HINT_AFTER) $('#hintb').hidden = false;
+  }, 1000);
+}
+
+function finish() {
+  const perfect = G.bad === 0 && G.misses === 0;
+  toast(endWord(perfect), 'ok'); sfx('win'); $('#hintb').hidden = true;
+  saveHist({ prent: G.p.id, ok: G.ok, bad: G.bad, misses: G.misses, secs: Math.round((Date.now() - G.t0) / 1000), wrongs: G.wrongs });
+  const g = G;
+  setTimeout(() => {
+    if (g.run !== RUN) return;
+    endScreen(`<div class="big">${perfect ? '🏆' : '🔍'}</div><h2>Alle ${g.p.verschillen.length} verschillen gevonden!</h2>
+      <p>✓ ${g.ok} juist · ✗ ${g.bad} fout · 👆 ${g.misses} keer mis getikt</p>${g.wrongs.length ? `<p style="font-size:15px">Oefen nog eens: ${g.wrongs.slice(0, 4).map(esc).join(', ')}</p>` : ''}`);
+  }, 2600);
+}
+
+// Nog geen prenten voor deze groep: zeg het meteen op het startscherm
+if (!PRENTEN.length) {
+  $('#hello').textContent = `Hoi ${NAME}! Er zijn nog geen prenten voor jouw groep. Binnenkort!`;
+  $('#go').disabled = true; $('#go').style.opacity = .5;
+}
+
+</script>
+</body>
+</html>
