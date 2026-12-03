@@ -101,6 +101,10 @@ button{font-family:inherit;cursor:pointer}
 
 .chip.arm{background:#e0565b;color:#fff;font-size:16px}
 
+/* Franse opdracht: het werkwoord (of enkel de Nederlandse vertaling) duidelijk leesbaar boven de vraag */
+.qhead.fr{font-size:.5em;color:var(--muted);margin-bottom:.15em}
+.qhead.fr b{color:var(--ink);background:#e3edfc;border-radius:10px;padding:2px 12px}
+
 #veil{fill:#f3f1ff;transition:opacity .8s}
 .ground{fill:#8a6a4e}
 .ramp{stroke:#b9783f;stroke-width:16;stroke-linecap:round}
@@ -299,7 +303,7 @@ function renderQ() {
   $('#q').innerHTML = q.clock ? `<div class="qpic">${q.pic}</div><div class="qrow small"><span>Hoe laat is het?</span>${box}</div>`
     : q.parts ? `<div class="qrow">${q.parts.map(p => p && p.box ? box : `<span class="${SY.includes(p) ? 'sym' : ''}">${esc(p)}</span>`).join('')}</div>`
     : q.kind === 'choice'
-    ? `<div class="qhead">${esc(q.head)}</div><div class="qrow"><span class="pron">${esc(q.text)}</span>${box}</div>`
+    ? `<div class="qhead fr">${NV.frans.nlOnly ? '🇳🇱 Vertaal: <b>' + esc(q.head) + '</b>' : '<b>' + esc(q.head) + '</b>'}</div><div class="qrow"><span class="pron">${esc(q.text)}</span>${box}</div>`
     : q.gap ? `<div class="qrow">${q.text.split('?').map(esc).join(box)}</div>`
     : `<div class="qrow"><span>${esc(q.text)} =</span>${box}</div>`;
   const ch = q.kind === 'choice';
