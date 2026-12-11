@@ -171,7 +171,7 @@ window.PIMPEL = (function () {
     if (kind === 'nul') {
       const v = R(0, 2);
       if (v === 0) return Q('n0x' + t, [row([0, '×', t, '=', BOX], 0)], `0 × ${t} = 0`, [0, t], { tip: () => `0 keer iets is altijd 0.` });
-      if (v === 1) return Q('nx0' + t, [row([t, '×', 0, '=', BOX], 0)], `${t} × 0 = 0`, [t, 0], { tip: () => `Iets 0 keer nemen is altijd 0.` });
+      if (v === 1) return Q('nx0' + t, [row([t, '×', 0, '=', BOX], 0)], `${t} × 0 = 0`, [t, 0], { tip: () => `${t} keer 0 is 0 + 0 + … = 0.` });
       return Q('n0:' + t, [row([0, ':', t, '=', BOX], 0)], `0 : ${t} = 0`, [0, t], { tip: () => `0 verdelen geeft 0: er is niets om te verdelen.` });
     }
     const k = R(1, 10);
@@ -181,11 +181,11 @@ window.PIMPEL = (function () {
         : `Hoe vaak past ${t} in ${a}? ${k} × ${t} = ${a}, dus ${label}.`;
       return Q('d' + label, [row([a, ':', t, '=', BOX], k)], label, [a, t, k], { tip });
     }
-    const [x, y] = Math.random() < .3 ? [t, k] : [k, t];
-    const c = x * y, label = `${x} × ${y} = ${c}`;
+    // De tafel staat altijd als 2e getal: 3 × 4 is de tafel van 4 (zoals op school)
+    const c = k * t, label = `${k} × ${t} = ${c}`;
     const tip = () => `${k} keer ${t}: tel met sprongen van ${t}. ${label}`;
-    if (nv.tafelMissing && Math.random() < .3) return Q('m?' + label, [row([x, '×', BOX, '=', c], y)], label, [x, y, c], { tip });
-    return Q('m' + label, [row([x, '×', y, '=', BOX], c)], label, [x, y, c], { tip });
+    if (nv.tafelMissing && Math.random() < .3) return Q('m?' + label, [row([BOX, '×', t, '=', c], k)], label, [k, t, c], { tip });
+    return Q('m' + label, [row([k, '×', t, '=', BOX], c)], label, [k, t, c], { tip });
   }
 
   /* ---------- Mengen ---------- */

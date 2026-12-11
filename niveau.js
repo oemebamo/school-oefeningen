@@ -59,7 +59,8 @@
     maal:      ['🧮', 'Cijferend vermenigvuldigen', ['× 11 tot 19', '× 11 tot 49', '3 cijfers × 2 cijfers'], 'Tussenstappen (eerst de eenheden, dan de tientallen)'],
     kommaplus: ['💶', 'Kommagetallen + en −', ['met geld', 'geld en maten', 'ook E, t, h'], ''],
     kommamaal: ['📏', 'Kommagetallen ×', ['met eenheid', 'met en zonder eenheid', '× 2 cijfers'], 'Tussenstap (eerst zonder komma rekenen)'],
-    delen:     ['🍪', 'Delen en staartdeling', ['deeltafels', 'staartdeling', 'met komma'], 'Tussenstappen (hoe vaak past … in …?)']
+    delen:     ['🍪', 'Delen en staartdeling', ['deeltafels', 'staartdeling', 'met komma'], 'Tussenstappen (hoe vaak past … in …?)'],
+    breuk:     ['🍕', 'Breuken', ['makkelijker', 'gewoon', 'moeilijker'], '']
   };
   const SOMMEN_LEVELS = { tot10: 'tot 10', zonder: 'tot 20 zonder brug', met: 'tot 20 met brug', alles: 'alles tot 20' };
   const OPS = { plus: '+ plus', min: '− min', beide: '+ en −' };

@@ -105,6 +105,16 @@ button{font-family:inherit;cursor:pointer}
 .qhead.fr{font-size:.5em;color:var(--muted);margin-bottom:.15em}
 .qhead.fr b{color:var(--ink);background:#e3edfc;border-radius:10px;padding:2px 12px}
 
+/* Breuken */
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;font-size:.78em;margin:0 .08em}
+.frac>span,.frac>.ans{min-width:1.1em;text-align:center}
+.frac>:first-child{border-bottom:.07em solid currentColor;padding:0 .12em .05em}
+.frac>:last-child{padding:.05em .12em 0}
+.frac .ans{height:1.05em;min-width:1.5em;font-size:1em}
+.cpad button .frac{font-size:.85em}
+.qpic svg.vorm{height:clamp(80px,17vh,170px);width:auto;max-width:min(80vw,420px);display:block;margin:0 auto}
+.tippic svg{width:min(80vw,420px);height:auto;margin-top:6px;display:block;margin-inline:auto}
+
 .fog{fill:#1d1747;transition:fill-opacity .6s}
 .fog.near{fill-opacity:.72}
 .fog.seen{fill-opacity:0}
@@ -147,6 +157,7 @@ button{font-family:inherit;cursor:pointer}
 </section>
 <script src="../../niveau.js"></script>
 <script src="../../pimpel.js"></script>
+<script src="../../breuken.js"></script>
 <script src="../../geluiden/geluiden.js"></script>
 <script src="../../geluid.js"></script>
 <script>
@@ -185,7 +196,8 @@ const tafelTxt = () => NV.tafels.length === 10 ? 'alle tafels' : 'tafel ' + NV.t
 const SOORTEN = GROEP === 'wolf' ? {
   rekenen: ['🧮', 'Hoofdrekenen', NV.reken.brug.lv === 1 ? '+ en − tot 1000' : '+ en − tot 100'],
   tafels:  ['✖️', 'Tafels', tafelTxt() + (NV.delen ? ', ook gedeeld door' : '')],
-  frans:   ['🇫🇷', 'Frans', NV.frans.verbs.length + ' werkwoorden']
+  frans:   ['🇫🇷', 'Frans', NV.frans.verbs.length + ' werkwoorden'],
+  breuken: ['🍕', 'Breuken', NIVEAU.REKEN.breuk[2][NV.reken.breuk.lv]]
 } : {
   sommen: ['🧮', 'Rekenen', PIMPEL.on(NV).map(k => PIMPEL.ICONS[k]).join(' ') + ' door elkaar'],
   tafels: ['✖️', 'Tafels', tafelTxt() + (NV.delen ? ', ook gedeeld door' : '')]
@@ -220,11 +232,17 @@ const KAARTJES = [['regarder', 'kijken naar'], ['habiter', 'wonen'], ['dessiner'
 const num = (text, ans) => ({ kind: 'num', text, ans: String(ans) });
 let lastKey = '';
 function makeQ() {
-  for (let t = 0; t < 20; t++) { const q = makeQ1(); if (q.text + q.head !== lastKey) { lastKey = q.text + q.head; return q; } }
+  for (let t = 0; t < 20; t++) { const q = makeQ1(), k = (q.label || q.text) + q.head; if (k !== lastKey) { lastKey = k; return q; } }
   return makeQ1();
 }
 const crosses = (a, op, b) => op === '+' ? Math.floor(a / 10) !== Math.floor((a + b) / 10) && (a + b) % 10 !== 0
                                          : Math.floor(a / 10) !== Math.floor((a - b) / 10) && a % 10 !== 0;
+// Breuken (wolven): één invulvakje, of kiezen uit 4
+function fromBreuk(p) {
+  const r = p.rows[0], ch = r.kind === 'choice';
+  return { kind: ch ? 'choice' : 'num', parts: ch ? null : r.parts, prompt: ch ? r.parts[0] : null, ans: String(r.ans), label: p.label,
+           pic: p.pic, tip: p.tip, options: r.options, frac: true };
+}
 // Pimpelmezen: oefeningen uit pimpel.js (zonder tussenstappen: de knikker rolt door)
 function fromPimpel(p) {
   const r = p.rows[0];
@@ -259,10 +277,11 @@ function makeQ1() {
     const a = big ? rnd(130, 999) : rnd(31, 99), b = big ? rnd(12, 99) : rnd(4, Math.min(48, a - 10));
     return num(`${a} − ${b}`, a - b);
   }
+  if (s === 'breuken') return fromBreuk(BREUK.gen(NV.reken.breuk.lv, { noSteps: true }));
   if (s === 'tafels') {
     const t = pick(NV.tafels), k = rnd(1, 10);
     if (GROEP === 'wolf' && NV.delen && Math.random() < .35) return num(`${t * k} : ${t}`, k);
-    if (GROEP === 'pimpelmees' && NV.tafelMissing && Math.random() < .35) return { kind: 'num', text: `${k} × ? = ${k * t}`, ans: String(t), gap: true };
+    if (GROEP === 'pimpelmees' && NV.tafelMissing && Math.random() < .35) return { kind: 'num', text: `? × ${t} = ${k * t}`, ans: String(k), gap: true };   // tafel = 2e getal
     return num(`${k} × ${t}`, k * t);
   }
   // Frans: de werkwoorden van het niveau, kiezen uit 4
@@ -293,8 +312,10 @@ function renderQ() {
   const q = Q.q, box = '<span id="ans" class="ans"></span>';
   $('#q').classList.remove('wait');
   const SY = ['+', '−', '×', ':', '=', '<', '>', '→'];
+  const pic = q.pic && !q.clock ? `<div class="qpic">${q.pic}</div>` : '';
   $('#q').innerHTML = q.clock ? `<div class="qpic">${q.pic}</div><div class="qrow small"><span>Hoe laat is het?</span>${box}</div>`
-    : q.parts ? `<div class="qrow">${q.parts.map(p => p && p.box ? box : `<span class="${SY.includes(p) ? 'sym' : ''}">${esc(p)}</span>`).join('')}</div>`
+    : q.prompt ? `${pic}<div class="qrow small">${BREUK.html(q.prompt)}</div><div class="qrow">${box}</div>`
+    : q.parts ? `${pic}<div class="qrow">${q.parts.map(p => p && p.box ? box : p && p.fr ? BREUK.fracHTML(p.fr, box) : `<span class="${SY.includes(p) ? 'sym' : ''}">${esc(p)}</span>`).join('')}</div>`
     : q.kind === 'choice'
     ? `<div class="qhead fr">${NV.frans.nlOnly ? '🇳🇱 Vertaal: <b>' + esc(q.head) + '</b>' : '<b>' + esc(q.head) + '</b>'}</div><div class="qrow"><span class="pron">${esc(q.text)}</span>${box}</div>`
     : q.gap ? `<div class="qrow">${q.text.split('?').map(esc).join(box)}</div>`
@@ -303,10 +324,10 @@ function renderQ() {
   $('#pad').hidden = ch; $('#cpad').hidden = !ch;
   $('#pad').classList.remove('off'); $('#cpad').classList.remove('off');
   $('#cpad').className = 'cpad' + (q.cmp ? ' cmp' : '');
-  if (ch) $('#cpad').innerHTML = q.options.map(o => `<button data-k="${esc(o)}">${esc(o)}</button>`).join('');
+  if (ch) $('#cpad').innerHTML = q.options.map(o => `<button data-k="${esc(o)}">${q.frac ? BREUK.html(o) : esc(o)}</button>`).join('');
   updAns();
 }
-function updAns() { const a = $('#ans'); if (a) a.innerHTML = Q && Q.input ? esc(Q.input) : '<i class="caret"></i>'; }
+function updAns() { const a = $('#ans'); if (a) a.innerHTML = Q && Q.input ? (Q.q.frac ? BREUK.html(Q.input) : esc(Q.input)) : '<i class="caret"></i>'; }
 function idle(msg) {
   Q = null;
   $('#q').classList.add('wait');
@@ -330,9 +351,9 @@ function submit(timeout) {
     box.classList.add('bad');
     const qe = $('#q'); qe.classList.remove('shake'); void qe.offsetWidth; qe.classList.add('shake');
     setTimeout(() => {
-      box.classList.remove('bad'); box.classList.add('fix'); box.textContent = q.ans;
+      box.classList.remove('bad'); box.classList.add('fix'); box.innerHTML = q.frac ? BREUK.html(q.ans) : esc(q.ans);
       const t = q.tip && q.tip(q.kind === 'num' ? parseInt(Q.input, 10) : Q.input);
-      if (t) $('#q').insertAdjacentHTML('beforeend', `<div class="qtip">💡 ${esc(t)}</div>`);
+      if (t) $('#q').insertAdjacentHTML('beforeend', `<div class="qtip">💡 ${BREUK.tipHTML(t)}</div>`);
     }, 350);
   }
   res({ ok, dt, timeout: !!timeout, q });
@@ -555,7 +576,7 @@ async function startRound() {
       G.bad++; G.streak = 0; sfx('bad'); updTop();
       G.wrongs.push(res.q.label || (res.q.text + (res.q.head ? ' (' + res.q.head + ')' : '') + ' → ' + res.q.ans));
       toast(G.seg > 0 ? `Oeps! Het is ${res.q.ans}. Een stukje terug…` : `Oeps! Het is ${res.q.ans}`, 'bad');
-      await wait(res.q.tip ? 3400 : 1300); idle(`${HERO} Verkeerd gelopen…`);
+      await wait(res.q.tip ? (res.q.frac ? 5500 : 3400) : 1300); idle(`${HERO} Verkeerd gelopen…`);
       if (G.seg > 0) { G.seg--; await walkTo(G.bounds[G.seg]); updTop(); }
       await wait(300);
     }
