@@ -1,4 +1,5 @@
 window.AFBEELDINGEN = [
+  "beeldenmees.jpg",
   "blokjesmees.jpg",
   "figuurmees.jpg",
   "kerstmees.jpg",
