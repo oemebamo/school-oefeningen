@@ -10,5 +10,6 @@ window.AFBEELDINGEN = [
   "vrijheidswolf.jpg",
   "wolven-klas.jpg",
   "wolven-uitstap.jpg",
+  "zeus.jpg",
   "zingende-wolf.jpg",
 ];

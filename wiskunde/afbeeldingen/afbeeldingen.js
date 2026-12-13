@@ -12,4 +12,5 @@ window.AFBEELDINGEN = [
   "sintmees.jpg",
   "speelmees.jpg",
   "tekenmees.jpg",
+  "zeus.jpg",
 ];
